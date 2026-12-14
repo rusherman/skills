@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Review · 软件设计评审"
+  short_description: "独立审视需求与方案，沿真实调用路径比较替代方案、代价和调整时机"
+  default_prompt: "用 $design-review 独立评审这次设计，检查需求中的实现假设，给出最简单的可行方案、代价和建议时机。"

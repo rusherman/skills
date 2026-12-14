@@ -1,44 +1,65 @@
 # skills
 
-我的个人工程技能集。每个技能都可以独立使用，项目自己的约定留在项目中。
+我的个人工程技能集。设计评审帮我判断一项改动值不值得做，交付验证帮我确认用户实际能得到什么结果。两个技能都能独立使用，项目约定留在项目中。
 
-## [verify-work](skills/verify-work/SKILL.md)
+| 技能 | 什么时候用 | 主要产出 |
+| --- | --- | --- |
+| [design-review](skills/design-review/SKILL.md) | 需求讨论、方案定稿前、PR 或 MR 评审 | 独立的 Design 结论、替代方案、改动代价和建议时机 |
+| [verify-work](skills/verify-work/SKILL.md) | 复现缺陷、验证修复、核对发布和验收证据 | 实测结果、适用版本、未覆盖条件和下一步 |
 
-验证一次软件改动是否解决了用户的问题。它从项目现有的说明、测试和实际入口出发，给出可复核的结论。小工具可以只跑一条命令。涉及发布时，再检查用户实际访问的版本。
+## 推荐搭配 Matt Pocock 的技能
 
-### 安装
+做完整代码评审时，我推荐搭配 [mattpocock/skills](https://github.com/mattpocock/skills)。它的 [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md) 提供两个评审维度。这里的 design-review 补上第三个问题。
 
-在 macOS 或 Linux 上，可以将单个技能复制到 Codex 的个人技能目录。下面的命令在独立终端中执行，已有同名目录时会停止。
+| 维度 | 由谁检查 | 要回答的问题 |
+| --- | --- | --- |
+| Standards | Matt 的 code-review | 代码是否符合项目规范？ |
+| Spec | Matt 的 code-review | 实现是否满足原始需求？ |
+| Design | 本仓库的 design-review | 即使前两项都通过，需求规定的做法是否合理？有没有代价更低、同样满足约束的方案？ |
 
-```sh
-git clone https://github.com/rusherman/skills.git personal-skills &&
-cd personal-skills &&
-dest="${CODEX_HOME:-$HOME/.codex}/skills" &&
-mkdir -p "$dest" &&
-mkdir "$dest/verify-work" &&
-cp -R skills/verify-work/. "$dest/verify-work/"
-```
+例如，需求指定把用户姓名复制到每张订单。若页面只展示当前用户名，现有接口已提供这个值，复制会多出一套同步逻辑。若订单必须保留下单时的收件人，实时用户名就无法还原历史。两种情况下，代码都可能完全符合说明，设计结论却不同。
 
-在新会话中使用。其他支持 SKILL.md 的工具可以按各自约定加载整个 `skills/verify-work` 目录。技能本身没有运行时依赖，执行验证时使用项目需要的工具。
+在已安装两套技能的 Codex 中，可以显式组合调用。请按项目替换基线和需求路径。
 
-### 试试这样问
+> 用 $code-review 和 $design-review 评审 origin/main 到 HEAD 的改动，需求见 docs/export.md。使用相同的比较范围，分别输出 Standards、Spec、Design。设计轴先独立检查生产调用路径，再评估需求指定的做法，写明调整代价和时机。
 
-- `$verify-work 验证这个修复能否处理含换行的输入，特别检查失败时原文件是否保留。`
-- `$verify-work 核对线上运行的是否为候选版本，只读检查，不做发布。`
-- `$verify-work 根据这些记录判断转码是否按时完成，列出缺失证据。`
-- `$verify-work 把刚刚走通的验证过程整理到项目已有的开发指南中。`
+仅安装本仓库不会自动调用 Matt 的技能。需求还在讨论时，可以先用他的 [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) 澄清约束。遇到模块边界问题，可用 [codebase-design](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design) 讨论接口。改动完成后，再用 verify-work 单独验证实际行为。
 
-### 如何判断它有没有用
+## 单独使用
 
-| 观察 | 应得出的结论 |
-|---|---|
-| 导出结果正确，输入损坏时原文件被清空 | 正常路径通过，失败保护不通过 |
-| 发布成功，当前实例的制品摘要却不同 | 不能将该实例上的结果归给候选版本 |
-| 任务已受理，仍在约定处理时间内 | 继续跟踪同一任务，暂不判断最终结果 |
-| 修复后的用例通过，没有旧版本可重放 | 当前用例通过，原缺陷复现情况未知 |
+- `$design-review 评审这份需求草稿，指出哪些条款提前限定了实现，给出可以验收的改写。`
+- `$design-review 看这个 MR 是否需要新增接口，沿实际调用路径检查已有数据能否复用。`
+- `$verify-work 验证导出失败时原文件是否保留，分别记录退出码和文件内容。`
+- `$verify-work 只读核对线上运行的是否为候选版本，把这次走通的检查步骤整理到项目指南。`
+
+验证时区分观察和结论。任务已受理时继续追踪终态。当前实例与候选制品摘要不同，就不能将该实例的结果归给候选版本。只有修复后用例通过时，原缺陷是否能复现仍需单独说明。
 
 [验证路径参考](skills/verify-work/references/paths.md) · [项目指南示例](skills/verify-work/references/project-guide.md)
 
+## 安装
+
+在 macOS 或 Linux 上，从 GitHub 克隆后将选定技能复制到 Codex 个人目录。在下面的循环中保留需要的技能名即可。已有同名目录会跳过，更新前请自行对比本地修改。
+
+```sh
+(
+  set -e
+  git clone https://github.com/rusherman/skills.git personal-skills
+  cd personal-skills
+  dest="${CODEX_HOME:-$HOME/.codex}/skills"
+  mkdir -p "$dest"
+  for skill in design-review verify-work; do
+    if [ -e "$dest/$skill" ] || [ -L "$dest/$skill" ]; then
+      echo "已存在，跳过 $skill"
+      continue
+    fi
+    mkdir "$dest/$skill"
+    cp -R "skills/$skill/." "$dest/$skill/"
+  done
+)
+```
+
+在新会话中使用。其他支持 SKILL.md 的工具可以按各自约定加载对应的技能目录。Matt 的技能按其[仓库说明](https://github.com/mattpocock/skills#installation-30-second-setup)另行安装。
+
 ## 灵感来源
 
-[Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 对真实入口和持续维护验证方法的重视，以及 [Matt Pocock 的技能集](https://github.com/mattpocock/skills) 的模块化思路。这里的技能独立编写，无需安装它们。
+[Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 对真实入口和验证方法维护的重视，以及 [Matt Pocock 的技能集](https://github.com/mattpocock/skills) 的模块化思路。这里的技能独立编写，无需安装它们。
