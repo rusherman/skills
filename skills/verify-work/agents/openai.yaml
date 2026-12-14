@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Work · 验证交付"
+  short_description: "从实际使用入口验证软件改动、复现缺陷并核对版本与验收证据"
+  default_prompt: "用 $verify-work 验证这次改动是否解决了用户的问题，说明实测结果、证据和仍未覆盖的条件。"
