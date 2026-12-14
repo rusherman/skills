@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Design · 任务设计"
+  short_description: "把需求整理为可委派的任务，明确交付边界、验收条件和跨任务协作责任"
+  default_prompt: "用 $task-design 将这段需求整理为可派发的任务说明，保留硬约束，分开可选做法，并明确验收责任。"
