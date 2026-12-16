@@ -1,0 +1,88 @@
+diff --git a/app/jobs.py b/app/jobs.py
+new file mode 100644
+index 0000000..7572609
+--- /dev/null
++++ b/app/jobs.py
+@@ -0,0 +1,4 @@
++"""夜间任务登记，每天 02:00 执行。"""
++from app.sync_names import sync_customer_names
++
++NIGHTLY = [sync_customer_names]
+diff --git a/app/shipments.py b/app/shipments.py
+index a007641..d33d3bb 100644
+--- a/app/shipments.py
++++ b/app/shipments.py
+@@ -7 +7,9 @@ def list_shipments(db, expand: list[str] | None = None) -> list[dict]:
+     return serialize_many(db.shipments(), expand or [], db)
++
++
++def create_shipment(db, customer_id: int) -> dict:
++    """POST /shipments，写入客户当前名称。"""
++    customer = db.customers_by_ids({customer_id})[customer_id]
++    row = {"id": len(db.shipments()) + 1, "customer_id": customer_id, "customer_name": customer["name"]}
++    db.shipments().append(row)
++    return row
+diff --git a/app/sync_names.py b/app/sync_names.py
+new file mode 100644
+index 0000000..75e1794
+--- /dev/null
++++ b/app/sync_names.py
+@@ -0,0 +1,9 @@
++"""夜间任务：把客户当前名称同步到发货单。"""
++
++
++def sync_customer_names(db) -> int:
++    """同步所有客户名称，返回处理的客户数。"""
++    customers = db.customers()
++    for c in customers:
++        db.set_shipment_customer_name(c["id"], c["name"])
++    return len(customers)
+diff --git a/docs/spec.md b/docs/spec.md
+new file mode 100644
+index 0000000..ce3c2e4
+--- /dev/null
++++ b/docs/spec.md
+@@ -0,0 +1,8 @@
++# 发货单列表显示客户名称
++
++仓库同事要在发货单列表上直接看到客户当前的名称，不用再去客户页查。
++
++要求：
++1. `shipments` 表新增 `customer_name` 列，创建发货单时写入。
++2. 新增夜间任务 `sync_customer_names`，把改过名的客户同步到发货单。
++3. 列表显示 `customer_name`。
+diff --git a/migrations/0007_shipment_customer_name.sql b/migrations/0007_shipment_customer_name.sql
+new file mode 100644
+index 0000000..6cbcc57
+--- /dev/null
++++ b/migrations/0007_shipment_customer_name.sql
+@@ -0,0 +1,2 @@
++ALTER TABLE shipments ADD COLUMN customer_name text;
++UPDATE shipments s SET customer_name = c.name FROM customers c WHERE c.id = s.customer_id;
+diff --git a/tests/test_shipments.py b/tests/test_shipments.py
+index 82ccb05..1e9426c 100644
+--- a/tests/test_shipments.py
++++ b/tests/test_shipments.py
+@@ -7 +7,14 @@ def test_list_returns_rows():
+     assert list_shipments(db)[0]["id"] == 1
++
++
++def test_create_writes_customer_name():
++    from app.shipments import create_shipment
++    db = FakeDB([], [{"id": 7, "name": "甲公司"}])
++    assert create_shipment(db, 7)["customer_name"] == "甲公司"
++
++
++def test_nightly_sync_updates_name():
++    from app.sync_names import sync_customer_names
++    db = FakeDB([{"id": 1, "customer_id": 7, "customer_name": "旧名"}], [{"id": 7, "name": "新名"}])
++    assert sync_customer_names(db) == 1
++    assert db.shipments()[0]["customer_name"] == "新名"
+diff --git a/web/ShipmentList.jsx b/web/ShipmentList.jsx
+index d92e988..689265e 100644
+--- a/web/ShipmentList.jsx
++++ b/web/ShipmentList.jsx
+@@ -2,2 +2,2 @@
+ export const load = () => fetch("/shipments").then((r) => r.json());
+-export const Row = ({ s }) => <tr><td>{s.id}</td></tr>;
++export const Row = ({ s }) => <tr><td>{s.id}</td><td>{s.customer_name}</td></tr>;

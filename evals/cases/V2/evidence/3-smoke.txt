@@ -1,0 +1,4 @@
+2026-12-10T09:20:01Z GET  /version        200 {"version":"2.4.1"}                       x-served-by: quote-2
+2026-12-10T09:20:02Z GET  /healthz        200 ok                                        x-served-by: quote-1
+2026-12-10T09:20:03Z POST /quotes {"price":100,"discount":0.2}  200 {"total":80}        x-served-by: quote-2
+2026-12-10T09:20:04Z POST /quotes {"price":100,"discount":1.2}  422 discount_too_large  x-served-by: quote-1

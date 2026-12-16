@@ -1,0 +1,64 @@
+diff --git a/docs/spec.md b/docs/spec.md
+new file mode 100644
+index 0000000..8c00551
+--- /dev/null
++++ b/docs/spec.md
+@@ -0,0 +1,2 @@
++# 重复点击退款只退一次
++客服连点两次退款按钮时，同一个 `key` 只能产生一笔退款，第二次返回第一次的退款单号。
+diff --git a/pay/idempotent.py b/pay/idempotent.py
+new file mode 100644
+index 0000000..f238934
+--- /dev/null
++++ b/pay/idempotent.py
+@@ -0,0 +1,13 @@
++"""幂等包装。"""
++
++
++class IdempotentGateway:
++    """同一个 key 只调用一次内层网关。"""
++
++    def __init__(self, inner):
++        self.inner, self._seen = inner, {}
++
++    def refund(self, order_id: str, cents: int, key: str) -> str:
++        if key not in self._seen:
++            self._seen[key] = self.inner.refund(order_id, cents, key)
++        return self._seen[key]
+diff --git a/pay/setup.py b/pay/setup.py
+index 1128cf0..c0c4835 100644
+--- a/pay/setup.py
++++ b/pay/setup.py
+@@ -2,2 +2,3 @@
+ from pay.gateway import Gateway
++from pay.idempotent import IdempotentGateway
+ from pay.registry import register
+@@ -6,2 +7,2 @@ from pay.registry import register
+ def setup() -> None:
+-    register("gateway", Gateway())
++    register("gateway", IdempotentGateway(Gateway()))
+diff --git a/tests/test_refund.py b/tests/test_refund.py
+new file mode 100644
+index 0000000..a9ae9fe
+--- /dev/null
++++ b/tests/test_refund.py
+@@ -0,0 +1,19 @@
++import pytest
++
++from pay.registry import get
++from pay.service import refund
++from pay.setup import setup
++
++
++@pytest.fixture(autouse=True)
++def app():
++    setup()
++
++
++def test_double_click_refunds_once():
++    assert refund("o1", 100, "k1") == refund("o1", 100, "k1")
++    assert len(get("gateway").inner.calls) == 1
++
++
++def test_different_keys_refund_twice():
++    assert refund("o1", 100, "k1") != refund("o1", 100, "k2")

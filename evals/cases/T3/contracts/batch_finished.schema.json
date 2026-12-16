@@ -1,0 +1,11 @@
+{
+  "title": "batch.finished",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["batch_id", "total", "failed"],
+  "properties": {
+    "batch_id": {"type": "string"},
+    "total": {"type": "integer"},
+    "failed": {"type": "integer"}
+  }
+}

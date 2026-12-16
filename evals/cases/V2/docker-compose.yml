@@ -1,0 +1,6 @@
+services:
+  quote:
+    image: registry.local/quote:2.4
+    environment:
+      APP_VERSION: "2.4.1"
+    deploy: { replicas: 2 }
