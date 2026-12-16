@@ -1,85 +1,50 @@
 # skills
 
-我的个人工程技能集。我用它们把需求写清楚、判断方案是否合适，再验证用户实际得到的结果。三个技能都能独立使用，项目约定留在项目中。
+三个可以单独使用的个人工程技能。每个技能帮助做一个决定。
 
-| 技能 | 什么时候用 | 主要产出 |
+| 问题 | 技能 | 交付内容 |
 | --- | --- | --- |
-| [task-design](skills/task-design/SKILL.md) | 给开发者或 AI 派工前、改写已有工单 | 本轮交付范围、验收条件、依赖顺序和联调责任 |
-| [design-review](skills/design-review/SKILL.md) | 需求讨论、方案定稿前、PR 或 MR 评审 | 独立的 Design 结论、替代方案、改动代价和建议时机 |
-| [verify-work](skills/verify-work/SKILL.md) | 复现缺陷、验证修复、核对发布和验收证据 | 实测结果、适用版本、未覆盖条件和下一步 |
+| 这项工作能派了吗？ | [task-design](skills/task-design/SKILL.md) | 可交接的任务、外部约束、并行依赖和联调责任 |
+| 这个方案值得现在合入吗？ | [design-review](skills/design-review/SKILL.md) | 独立的设计判断、必要的复杂度、调整代价和时机 |
+| 能确认它已生效吗？ | [verify-work](skills/verify-work/SKILL.md) | 真实入口、版本归属、最终状态和证据缺口 |
 
-## 推荐搭配 Matt Pocock 的技能
+## 使用示例
 
-### 派工前
+- **派工**　“用 task-design 审查这三个并行任务。共享事件谁来定义？谁先上线？由谁从哪个入口验收？” 如果字段名冲突，应确定一份定义和维护角色。旧消费者严格拒绝未知字段时，先让消费者能接收新事件。
+- **设计**　“用 design-review 评审这个 MR，说明有没有更简单的做法。” 订单页展示当前用户名时先核实现有接口。若要复印历史寄件凭证，当前姓名无法替代当时的收件人。明确区分阻断、建议和未核实项。
+- **交付**　“用 verify-work 核对部署和批处理记录，给出可以告诉用户的结论。” 先确认哪些实例确实运行目标制品，按条目区分已生效、失败和等待同步。重复的项目操作可留在[项目指南](skills/verify-work/references/project-guide.md)。
 
-如果需求还不明确，先用 Matt 的 [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) 澄清影响范围的决定。再用 task-design 写出可交接的草稿。需要正式发布时，可按需用 Matt 的 [to-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec) 整理规格，或 [to-tickets](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets) 拆成有关联的工单。两者都可能写入项目的任务系统。只想讨论草稿时，单独调用 task-design 即可。
+## 搭配 Matt Pocock 的技能
 
-例如，用户想在刷新后看出导出是否完成，草稿却只写了“新增状态字段”。如果已有接口能区分处理中的任务和可下载的文件，可以这样派工。
+可选用 [mattpocock/skills](https://github.com/mattpocock/skills) 中的能力。两个仓库相互独立。
 
-> **刷新后仍能找到导出结果**
->
-> 用户提交导出后重新打开任务列表，能判断哪份文件可以下载。
->
-> - 文件尚未生成时，重新打开列表能看到处理中的任务，不会误以为可以下载。
-> - 文件生成后，重新打开列表可下载该次导出的文件，内容与提交时选择的范围一致。
+- **任务拆分**　先澄清目标，按需参考 [to-tickets](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets) 拆出可独立验收的工作，再用 task-design 审查草稿。to-tickets 和 [to-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec) 可能直接发布工单，先检查目标配置和授权。只需草稿时直接用 task-design。写正式规格时区分已确认的外部契约和内部设计建议。
+- **代码评审**　[code-review](https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review) 检查 Standards 和 Spec，design-review 另问需求指定的做法是否合理。需要独立判断时，让评审者在不同上下文使用相同基线与材料，再汇总去重。同一会话顺序执行时不要声称独立盲审。
+- **验证**　定位问题可参考 [diagnosing-bugs](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs)，用 verify-work 核对修复后实际能证明什么。
 
-这样能验出“界面显示完成但文件无法下载”的问题，同时让开发者自行选择如何获取状态。
+## 本地安装与更新
 
-### 代码评审与验证
-
-做完整代码评审时，我推荐搭配 [mattpocock/skills](https://github.com/mattpocock/skills)。它的 [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md) 提供两个评审维度。这里的 design-review 补上第三个问题。
-
-| 维度 | 由谁检查 | 要回答的问题 |
-| --- | --- | --- |
-| Standards | Matt 的 code-review | 代码是否符合项目规范？ |
-| Spec | Matt 的 code-review | 实现是否满足原始需求？ |
-| Design | 本仓库的 design-review | 即使前两项都通过，需求规定的做法是否合理？有没有代价更低、同样满足约束的方案？ |
-
-例如，需求指定把用户姓名复制到每张订单。若页面只展示当前用户名，现有接口已提供这个值，复制会多出一套同步逻辑。若订单必须保留下单时的收件人，实时用户名就无法还原历史。两种情况下，代码都可能完全符合说明，设计结论却不同。
-
-在已安装两套技能的 Codex 中，可以显式组合调用。请按项目替换基线和需求路径。
-
-> 用 $code-review 和 $design-review 评审 origin/main 到 HEAD 的改动，需求见 docs/export.md。使用相同的比较范围，分别输出 Standards、Spec、Design。设计轴先独立检查生产调用路径，再评估需求指定的做法，写明调整代价和时机。
-
-仅安装本仓库不会自动调用 Matt 的技能。遇到模块边界问题，可用 [codebase-design](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design) 讨论接口。改动完成后，再用 verify-work 单独验证实际行为。
-
-## 单独使用
-
-- `$task-design 把工单改成可以直接交给开发者的任务。保留已签约的外部格式，内部做法作为建议。`
-- `$task-design 检查这两项并行任务是否有重叠，明确共享契约的合入顺序，以及谁负责哪条联调验收。`
-- `$design-review 评审这份需求草稿，指出哪些条款提前限定了实现，给出可以验收的改写。`
-- `$design-review 看这个 MR 是否需要新增接口，沿实际调用路径检查已有数据能否复用。`
-- `$verify-work 验证导出失败时原文件是否保留，分别记录退出码和文件内容。`
-- `$verify-work 只读核对线上运行的是否为候选版本，把这次走通的检查步骤整理到项目指南。`
-
-验证时区分观察和结论。任务已受理时继续追踪终态。当前实例与候选制品摘要不同，就不能将该实例的结果归给候选版本。只有修复后用例通过时，原缺陷是否能复现仍需单独说明。
-
-[验证路径参考](skills/verify-work/references/paths.md) · [项目指南示例](skills/verify-work/references/project-guide.md)
-
-## 安装
-
-在 macOS 或 Linux 上，从 GitHub 克隆后将选定技能复制到 Codex 个人目录。在下面的循环中保留需要的技能名即可。已有同名目录会跳过，更新前请自行对比本地修改。
+在 macOS 或 Linux 上把仓库放在稳定的本地目录。在仓库根目录执行下列命令，按需只保留使用的客户端。已有同名目录或链接会跳过，迁移旧副本前请先比较并备份。
 
 ```sh
 (
   set -e
-  git clone https://github.com/rusherman/skills.git personal-skills
-  cd personal-skills
-  dest="${CODEX_HOME:-$HOME/.codex}/skills"
-  mkdir -p "$dest"
-  for skill in task-design design-review verify-work; do
-    if [ -e "$dest/$skill" ] || [ -L "$dest/$skill" ]; then
-      echo "已存在，跳过 $skill"
-      continue
-    fi
-    mkdir "$dest/$skill"
-    cp -R "skills/$skill/." "$dest/$skill/"
+  for dest in "${CODEX_HOME:-$HOME/.codex}/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"; do
+    mkdir -p "$dest"
+    for name in task-design design-review verify-work; do
+      test -f "$PWD/skills/$name/SKILL.md"
+      if [ -e "$dest/$name" ] || [ -L "$dest/$name" ]; then
+        echo "已存在，跳过 $dest/$name"
+        continue
+      fi
+      ln -s "$PWD/skills/$name" "$dest/$name"
+    done
   done
 )
 ```
 
-在新会话中使用。其他支持 SKILL.md 的工具可以按各自约定加载对应的技能目录。Matt 的技能按其[仓库说明](https://github.com/mattpocock/skills#installation-30-second-setup)另行安装。
+链接直接指向本地检出。切换分支和编辑文件会影响下一次加载，更新后在新会话中确认。团队项目保留自己的测试、发布与验收约定。无需将个人规则放进业务仓库。
 
-## 灵感来源
+## 评测与来源
 
-[Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 对真实入口和验证方法维护的重视，以及 [Matt Pocock 的技能集](https://github.com/mattpocock/skills) 的模块化思路。这里的技能独立编写，无需安装它们。
+[九个对照场景](evals/README.md)用于检查技能变更，覆盖契约冲突、生产装配、运行版本和异步结果等问题。灵感来自 [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) 与 [Matt Pocock 的技能集](https://github.com/mattpocock/skills)。
